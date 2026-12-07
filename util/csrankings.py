@@ -534,6 +534,11 @@ DAC_TooShortPapers = {
 # ISMB proceedings are published as special issues of Bioinformatics.
 # Here is the list.
 ISMB_Bioinformatics = {
+    # ISMB 2026 Proceedings (Bioinformatics 42(Supplement_1), July 2026); not yet
+    # in DBLP as of the 2026-11 snapshot. DBLP has spelled this "Supplement-1" in
+    # some years, so check the number format once it is indexed.
+    2026: (42, "Supplement_1"),
+    2025: (41, "Supplement_1"),
     2024: (40, "Supplement_1"),
     2023: (39, "Supplement-1"),
     2022: (38, "Supplement_1"),
