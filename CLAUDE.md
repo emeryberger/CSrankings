@@ -18,6 +18,7 @@ CSRankings is a metrics-based ranking of top computer science institutions. The 
 | [docs/institutions.md](docs/institutions.md) | Institution management, adding new institutions |
 | [docs/ui-learnings.md](docs/ui-learnings.md) | CSS patterns, table structure, UI guidelines |
 | [optimizations.md](optimizations.md) | Performance optimization strategies and benchmarks |
+| [util/README.md](util/README.md) | Utility scripts, including institution-request validation helpers |
 
 ## Build Commands
 

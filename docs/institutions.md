@@ -95,6 +95,8 @@ Institution names must not exceed 37 characters (length of "Univ. of Illinois at
 
 This workflow processes GitHub issues requesting new institutions be added to `institutions.csv`.
 
+**Helper scripts** (see [util/README.md](../util/README.md#institution-request-helpers)): `util/wikipedia-check.py`, `util/page-snippets.py`, `util/theses-fr-search.py` (verify eligibility), `util/institution-add.py` (validated, sorted, CRLF-safe insert), `util/post-issue-comments.py` (post reviewed drafts and close issues).
+
 ### Quick Command
 
 ```
