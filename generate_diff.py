@@ -39,9 +39,11 @@ def generate_metadata(repo: str, pr_number: str, token: str, output_path: str = 
         "author_login": author_login,
         "author_name": author_name,
         "head_sha": pr_data.get("head", {}).get("sha", ""),
+        # Only the PR author and the maintainer may add to the assessment prompt;
+        # anyone else's comments are third-party text and are left out.
         "comments": [
             {"author": c["user"]["login"], "created_at": c["created_at"], "body": c["body"]}
-            for c in comments if c["user"]["login"] != bot
+            for c in comments if c["user"]["login"] in (author_login, "emeryberger")
         ],
         # A reply-triggered reassessment edits the existing assessment comment
         # in place and carries every earlier run's marker forward, so collect

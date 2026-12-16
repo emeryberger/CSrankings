@@ -14,11 +14,12 @@ on:
         type: number
 
 # Prevent multiple runs for the same PR from running simultaneously
-# Comments that do not trigger an assessment (the maintainer's, bots', or on a
-# plain issue) get a group of their own. Otherwise they would cancel a pending
-# reassessment (or a running validation) and then skip the job themselves.
+# Comments that do not trigger an assessment (anyone's but the PR author's, the
+# maintainer's, bots', or on a plain issue) get a group of their own. Otherwise
+# they would cancel a pending reassessment (or a running validation) and then
+# skip the job themselves.
 concurrency:
-  group: pr-validation-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}${{ (github.event_name == 'issue_comment' && (!github.event.issue.pull_request || github.event.comment.user.login == 'emeryberger' || github.event.comment.user.type == 'Bot')) && format('-ignored-{0}', github.run_id) || '' }}
+  group: pr-validation-${{ github.event.pull_request.number || github.event.issue.number || inputs.pr_number }}${{ (github.event_name == 'issue_comment' && (!github.event.issue.pull_request || github.event.comment.user.login != github.event.issue.user.login || github.event.comment.user.login == 'emeryberger' || github.event.comment.user.type == 'Bot')) && format('-ignored-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -31,10 +32,12 @@ jobs:
     runs-on: ubuntu-latest
     # 30 minutes of debounce (replies only) plus up to 30 for the checks.
     timeout-minutes: 60
-    # Comments: only replies on PRs, and not from the maintainer or a bot.
+    # Comments: only the PR author's replies on PRs (not the maintainer's or a
+    # bot's). Third parties can't spend the assessment budget or feed the prompt.
     if: >-
       github.event_name != 'issue_comment' || (
       github.event.issue.pull_request &&
+      github.event.comment.user.login == github.event.issue.user.login &&
       github.event.comment.user.login != 'emeryberger' &&
       github.event.comment.user.type != 'Bot')
     env:
