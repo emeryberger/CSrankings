@@ -29,6 +29,14 @@ Multiple faculty from one institution. Every person must be individually verifie
 ### 4. Removals / Reinstatements
 Removals should have clear justification (retirement, departure, death). Reinstatements from `old/industry.csv` require proof the person is back in academia full-time.
 
+**Assess a removal on whether the evidence supports it, not against the inclusion criteria** (ruling: 2026-12-21, #15964). Someone being removed is expected to fail the criteria for active faculty; that is usually the reason they are being removed.
+
+- **A move to an `old/` archive is a removal.** A row deleted from `csrankings-?.csv` and added to `old/emeritus.csv`, `old/rip.csv`, `old/industry.csv` or `old/other.csv` is a removal, even though a row is added to the archive. It is not an addition, so do not assess it as one.
+- **Confirmed emeritus or retired status supports the move to `old/emeritus.csv`.** An "Emeritus" title on the institution's page, a retirement announcement, or the person's own page saying they have retired all count. So do a death notice for `old/rip.csv` and a current industry role for `old/industry.csv`.
+- **The archive must match the reason.** For example, an emeritus professor goes in `old/emeritus.csv`, not `old/industry.csv`.
+- **Score the removal on its evidence.** A well-documented emeritus move scores 90–100%. Never cap or lower the score because the person is emeritus, holds no tenure-track post, or no longer advises PhD students. A removal fails only when the evidence doesn't support it, for example when the person is still listed as active faculty with no qualifier.
+- **Removals still need a maintainer.** A PR that removes anyone is never merged automatically, whatever its score; see [Merge gates](#automatic-assessment-and-merging).
+
 ---
 
 ## Common Failure Modes
@@ -243,6 +251,28 @@ When reviewing a PR, **always post a validation assessment comment** on the PR. 
 *Automated validation analysis based on [VALIDATION.md](../blob/gh-pages/VALIDATION.md) criteria*
 ```
 
+### Template for Removals
+
+Use this for each person removed or moved to an `old/` archive, in its own PR or as a section of a larger one.
+
+```markdown
+## Validation Assessment: Removal of [Full Name] ([Institution])
+
+**Likelihood of validity: [X]%**
+
+| Check | Status | Notes |
+|-------|--------|-------|
+| Stated reason (emeritus / retired / departed / deceased / industry) | ✅ CONFIRMED / ❌ CONTRADICTED / ⚠️ UNCLEAR | [Evidence: "Emeritus" title on institution page, retirement notice, obituary, new employer] |
+| Destination matches reason | ✅ / ❌ / N/A | [e.g. `old/emeritus.csv` for emeritus; N/A if deleted outright] |
+| Row moved intact | ✅ / ❌ | [Same name, Scholar ID, ORCID in the archive row] |
+
+### Conclusion
+[1–2 sentences. Score on whether the evidence supports removal. Failing the active-faculty criteria is expected and does not reduce the score.]
+
+---
+*Automated validation analysis based on [VALIDATION.md](../blob/gh-pages/VALIDATION.md) criteria*
+```
+
 ### Guidelines for Writing Validation Comments
 
 1. **Always check every inclusion criterion** from the table above — do not skip any row
@@ -254,7 +284,7 @@ When reviewing a PR, **always post a validation assessment comment** on the PR. 
 7. **Read the whole PR thread before assessing.** Submitters and third parties often supply the missing evidence in a comment; scoring without reading it produces a wrong verdict and wastes their time. For PRs already assessed, follow [Following Up on Validated PRs](#following-up-on-validated-prs)
 8. **For batch PRs**, every person must be individually assessed — do not just spot-check
 9. **Always end with** the `*Automated validation analysis based on [VALIDATION.md](...) criteria*` footer line
-10. **For removals**, verify the stated reason (retirement, departure, death) with evidence
+10. **For removals**, verify the stated reason (retirement, departure, death) with evidence, and check that the destination archive matches it. Do not run the inclusion-criteria table on someone being removed; use the [removal template](#template-for-removals). See [Removals](#4-removals--reinstatements)
 
 ---
 
@@ -359,6 +389,8 @@ This rule applies only in the US and Canada. Elsewhere, rank alone is still not 
 | Criterion 1, 2 or 4 is not a confirmed pass, or the classification isn't `valid`, or someone in the diff wasn't assessed | 75% |
 | A cited quote is not on the cited page | 50% |
 | A confirmed failure on any criterion | 30% |
+
+These caps apply to people being **added or updated**. They do not apply to a removal, including a move to an `old/` archive. There, a confirmed failure of the active-faculty criteria (e.g. emeritus status) is evidence **for** the removal, not against it; see [Removals](#4-removals--reinstatements). Because the PR's score is the lowest score of any entry, wrongly capping a removal at 30% drags down every other entry in the PR.
 
 **What happens next**
 

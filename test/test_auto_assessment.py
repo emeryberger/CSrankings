@@ -611,3 +611,51 @@ def test_advisory_roles_are_shown_as_information_not_a_check():
     entry["advisory_roles"] = ["Board of Advisors, Example Inc."]
     out = vc.render_assessment([entry], 90, [], "abc")
     assert "✅ Assumed" in out and "not evidence against the 75% time requirement" in out
+
+
+# ---------- Removals and moves to old/ archives (#15964) ----------
+
+EMERITUS_MOVE = (
+    "- Serge Abiteboul,Inria,u,abc123AAAAJ,0000-0002-1825-1234 (csrankings-s.csv)\n"
+    "+ Serge Abiteboul,Inria,u,abc123AAAAJ,0000-0002-1825-1234 (old/emeritus.csv)")
+
+
+def test_a_move_to_the_emeritus_archive_is_a_removal_not_an_addition():
+    assert vc.diff_people(EMERITUS_MOVE) == ({}, ["Serge Abiteboul"])
+
+
+def test_a_reinstatement_from_an_archive_is_an_addition():
+    diff = ("- Jane Doe,Stanford University,u,s,o (old/industry.csv)\n"
+            "+ Jane Doe,Stanford University,u,s,o (csrankings-j.csv)")
+    assert vc.diff_people(diff) == ({"Jane Doe": "Stanford University"}, [])
+
+
+def test_diff_rows_prefers_the_roster_but_keeps_archive_rows():
+    rows = vc.diff_rows(EMERITUS_MOVE + "\n+ Jane Doe,Stanford University,u,s,o (csrankings-j.csv)")
+    assert rows["Serge Abiteboul"][1] == "Inria"
+    assert rows["Jane Doe"][1] == "Stanford University"
+
+
+def test_a_confirmed_emeritus_removal_is_not_capped():
+    entry = audited(tenure_track=("fail", "confirmed"), phd_advising=("unverified", "declared"))
+    assert vc.score_entry(entry, removal=True) == 95
+    assert vc.score_entry(entry) == 30
+
+
+def test_a_removal_still_needs_valid_classification_and_real_quotes():
+    assert vc.score_entry(audited(classification="invalid"), removal=True) == vc.UNCONFIRMED_SCORE_CAP
+    assert vc.score_entry(audited(fabricated=["x"]), removal=True) == 50
+
+
+def test_a_confirmed_failure_keeps_a_removal_valid():
+    entry = audited(tenure_track=("fail", "confirmed"))
+    vc.reclassify_after_verification(entry, entry["_verification"], removal=True)
+    assert entry["classification"] == "valid"
+    vc.reclassify_after_verification(entry, entry["_verification"])
+    assert entry["classification"] == "questionable"
+
+
+def test_removals_are_identified_by_the_diff():
+    removals = set(vc.diff_people(EMERITUS_MOVE)[1])
+    assert vc.is_removal({"name": "Serge Abiteboul", "dblp_name": "Serge Abiteboul"}, removals)
+    assert not vc.is_removal({"name": "Jane Doe", "dblp_name": "Jane Doe"}, removals)
